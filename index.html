@@ -155,6 +155,10 @@
             <i class="fa-solid fa-cloud text-indigo-400"></i>
             <span class="hidden sm:inline">Backup</span>
           </button>
+          <button type="button" id="btnBatchScan" title="Escanear vários" aria-label="Escanear vários" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-2 border border-slate-700 transition cursor-pointer">
+            <i class="fa-solid fa-barcode text-indigo-400"></i>
+            <span class="hidden sm:inline">Escanear vários</span>
+          </button>
           <button type="button" id="btnOpenNewItem" title="Adicionar item" aria-label="Adicionar item" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg transition cursor-pointer">
             <i class="fa-solid fa-plus"></i>
             <span class="hidden sm:inline">Adicionar Item</span>
@@ -364,7 +368,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Plataforma / Família *</label>
+              <label class="block text-xs font-semibold text-slate-300 mb-1" id="platformLabel">Plataforma *</label>
               <input type="text" id="itemPlatform" list="platformsList" required placeholder="Ex: PS5, Switch 2, PS4, PS3..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
               <datalist id="platformsList">
                 <option value="PS5"><option value="Switch 2"><option value="PS4"><option value="PS3"><option value="Nintendo Switch"><option value="Xbox Series X">
@@ -374,7 +378,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Nome do Jogo, Console ou Controle *</label>
+              <label class="block text-xs font-semibold text-slate-300 mb-1" id="titleLabel">Nome do jogo *</label>
               <input type="text" id="itemTitle" required placeholder="Ex: DualSense 30th Anniversary ou Astro Bot" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
@@ -389,7 +393,8 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Campos comuns: valor -->
+          <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1" id="priceLabel">Valor Pago (R$)</label>
               <input type="number" step="0.01" id="itemPrice" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
@@ -398,70 +403,137 @@
               <label class="block text-xs font-semibold text-slate-300 mb-1">Valor Estimado (R$)</label>
               <input type="number" step="0.01" id="itemMarketPrice" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
             </div>
+          </div>
+
+          <!-- Estado (as opções mudam conforme a categoria) + região -->
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Condição / Mídia</label>
-              <select id="itemCondition" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
-                <option value="Físico Completo (CIB)">Físico Completo (CIB)</option>
-                <option value="Lacrado (Sealed)">Lacrado (Sealed)</option>
-                <option value="Mídia Digital">Mídia Digital</option>
-                <option value="Sem Caixa (Loose)">Sem Caixa (Loose)</option>
-                <option value="Edição de Colecionador">Edição de Colecionador</option>
+              <label class="block text-xs font-semibold text-slate-300 mb-1" id="conditionLabel">Mídia / Estado</label>
+              <select id="itemCondition" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+            </div>
+            <div data-cats="Jogo,Console">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Região</label>
+              <select id="itemRegion" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="">Não informada</option>
+                <option value="Nacional (BR)">Nacional (BR)</option>
+                <option value="Americana (NTSC-U)">Americana (NTSC-U)</option>
+                <option value="Europeia (PAL)">Europeia (PAL)</option>
+                <option value="Japonesa (NTSC-J)">Japonesa (NTSC-J)</option>
+                <option value="Asiática">Asiática</option>
+                <option value="Outra">Outra</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Sua Nota (0 a 10)</label>
-              <input type="number" step="0.5" min="0" max="10" id="itemRating" placeholder="9.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            <div data-cats="Acessório / Edição Especial">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo de acessório</label>
+              <select id="itemAccessoryType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="Controle">Controle</option>
+                <option value="Headset / Áudio">Headset / Áudio</option>
+                <option value="Base / Carregador">Base / Carregador</option>
+                <option value="Armazenamento (SSD, cartão)">Armazenamento (SSD, cartão)</option>
+                <option value="Amiibo / Figura">Amiibo / Figura</option>
+                <option value="Volante / Arcade / Arma">Volante / Arcade / Arma</option>
+                <option value="Câmera / VR">Câmera / VR</option>
+                <option value="Outro">Outro</option>
+              </select>
             </div>
           </div>
 
-          <div id="gameSpecificSection" class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+          <!-- ===== Só JOGO ===== -->
+          <div data-cats="Jogo" class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Progresso & Troféus (Dados Gamer)</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Jogo</span>
               <button type="button" id="btnSearchHLTB" class="text-xs text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"><i class="fa-solid fa-stopwatch"></i> Consultar HowLongToBeat</button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Tempo para Zerar / Jogado (h)</label>
-                <input type="number" step="0.5" id="itemHours" placeholder="Ex: 32" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div data-lists="collection">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Status</label>
+                <select id="itemPlayStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                  <option value="">Não informado</option>
+                  <option value="Na fila">Na fila (backlog)</option>
+                  <option value="Jogando">Jogando</option>
+                  <option value="Zerado">Zerado</option>
+                  <option value="Abandonado">Abandonado</option>
+                </select>
+              </div>
+              <div data-lists="collection">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Horas jogadas</label>
+                <input type="number" step="0.5" min="0" id="itemHours" placeholder="Ex: 32" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div data-lists="collection">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Sua nota (0 a 10)</label>
+                <input type="number" step="0.5" min="0" max="10" id="itemRating" placeholder="9.5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Tempo Principal (Main Story)</label>
-                <input type="number" step="0.5" id="itemMainStory" placeholder="Auto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Tempo p/ zerar (h)</label>
+                <input type="number" step="0.5" min="0" id="itemMainStory" placeholder="Auto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Tempo 100% (Completionist)</label>
-                <input type="number" step="0.5" id="itemCompletionist" placeholder="Auto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Tempo 100% (h)</label>
+                <input type="number" step="0.5" min="0" id="itemCompletionist" placeholder="Auto" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">% de Troféus / Conquistas</label>
+              <div data-lists="collection">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">% de troféus</label>
                 <input type="number" min="0" max="100" id="itemTrophies" placeholder="Ex: 85" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
               </div>
-              <div class="flex items-end pb-1">
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                  <input type="checkbox" id="itemPlatinum" class="w-4 h-4 rounded accent-indigo-600" />
-                  <span class="text-sm font-semibold text-amber-300"><i class="fa-solid fa-trophy mr-1"></i> Platinado / 1000G</span>
-                </label>
+            </div>
+            <label data-lists="collection" class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="itemPlatinum" class="w-4 h-4 rounded accent-indigo-600" />
+              <span class="text-sm font-semibold text-amber-300"><i class="fa-solid fa-trophy mr-1"></i> Platinado / 1000G</span>
+            </label>
+          </div>
+
+          <!-- ===== Só CONSOLE ===== -->
+          <div data-cats="Console" class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Console</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Modelo</label>
+                <input type="text" id="itemModel" placeholder="Ex: Slim, Pro, OLED, CFI-2014" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
               </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Armazenamento</label>
+                <input type="text" id="itemStorage" placeholder="Ex: 1 TB" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Versão</label>
+                <select id="itemConsoleVersion" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                  <option value="">Não informada</option>
+                  <option value="Com leitor de disco">Com leitor de disco</option>
+                  <option value="Digital (sem leitor)">Digital (sem leitor)</option>
+                  <option value="Portátil / Híbrido">Portátil / Híbrido</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Voltagem</label>
+                <select id="itemVoltage" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                  <option value="">Não informada</option>
+                  <option value="Bivolt">Bivolt</option>
+                  <option value="110V">110V</option>
+                  <option value="220V">220V</option>
+                </select>
+              </div>
+              <div data-lists="collection">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nº de série</label>
+                <input type="text" id="itemSerial" placeholder="Só você vê" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div data-lists="collection">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Garantia até</label>
+                <input type="date" id="itemWarranty" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+            <div data-lists="collection">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">O que acompanha</label>
+              <input type="text" id="itemIncluded" placeholder="Ex: 2 controles, caixa, cabos originais" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
 
-          <div id="controlSpecificSection" class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3 hidden">
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Detalhes de Hardware / Edição</span>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- ===== Console e Acessório: edição ===== -->
+          <div data-cats="Console,Acessório / Edição Especial" class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Edição</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Nº de Série / Modelo</label>
-                <input type="text" id="itemSerial" placeholder="Ex: CFI-2000 B01" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Região</label>
-                <select id="itemRegion" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                  <option value="">Não informada</option>
-                  <option value="Nacional (BR)">Nacional (BR)</option>
-                  <option value="Americana (NTSC-U)">Americana (NTSC-U)</option>
-                  <option value="Europeia (PAL)">Europeia (PAL)</option>
-                  <option value="Japonesa (NTSC-J)">Japonesa (NTSC-J)</option>
-                  <option value="Outra">Outra</option>
-                </select>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Cor / Edição</label>
+                <input type="text" id="itemEdition" placeholder="Ex: Branco, 30th Anniversary, Zelda" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
               </div>
               <div class="flex items-end pb-2">
                 <label class="flex items-center gap-2 cursor-pointer select-none">
@@ -472,7 +544,7 @@
             </div>
           </div>
 
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div data-lists="collection" class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 space-y-3">
             <label class="flex items-center gap-2 cursor-pointer select-none">
               <input type="checkbox" id="itemLoaned" class="w-4 h-4 rounded accent-amber-600" />
               <span class="text-sm font-semibold text-amber-300"><i class="fa-solid fa-handshake mr-1"></i> Está emprestado no momento</span>
@@ -563,6 +635,37 @@
       </div>
     </div>
 
+    <!-- Modal Escanear vários (modo sequência) -->
+    <div id="batchModal" class="fixed inset-0 z-[80] hidden bg-black/90 flex items-center justify-center p-3">
+      <div class="glass rounded-2xl w-full max-w-lg border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+          <h2 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-layer-group text-indigo-400"></i> Escanear vários</h2>
+          <button type="button" id="btnCloseBatch" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="relative bg-black aspect-[16/9] shrink-0">
+          <video id="batchVideo" class="w-full h-full object-cover" playsinline muted></video>
+          <div class="absolute inset-x-10 top-1/2 -translate-y-1/2 h-16 border-2 border-indigo-400/80 rounded-xl pointer-events-none"></div>
+          <div id="batchFlash" class="absolute inset-0 bg-emerald-400/30 pointer-events-none opacity-0 transition-opacity duration-200"></div>
+        </div>
+        <div class="p-4 space-y-3 overflow-y-auto">
+          <p id="batchStatus" class="text-sm text-slate-300 text-center">Abrindo a câmera…</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="batchPlatform" list="platformsList" placeholder="Plataforma padrão (ex: PS5)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            <form id="batchManualForm" class="flex gap-2">
+              <input type="text" id="batchManualCode" inputmode="numeric" maxlength="14" placeholder="digitar código" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              <button type="submit" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm border border-slate-700 cursor-pointer" title="Adicionar código"><i class="fa-solid fa-plus"></i></button>
+            </form>
+          </div>
+          <p class="text-[11px] text-slate-500 text-center">Passe uma caixa atrás da outra: cada bipe entra na lista. Confira os nomes e salve tudo de uma vez.</p>
+          <div id="batchList" class="space-y-2"></div>
+        </div>
+        <div class="px-4 py-3 border-t border-slate-800 flex gap-2">
+          <button type="button" id="btnBatchCancel" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold cursor-pointer">Fechar</button>
+          <button type="button" id="btnBatchSave" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold cursor-pointer disabled:opacity-50" disabled><i class="fa-solid fa-floppy-disk mr-1"></i> Salvar itens</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal Perfil -->
     <div id="profileModal" class="fixed inset-0 z-[75] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="glass rounded-2xl w-full max-w-md border border-slate-700 shadow-2xl">
@@ -625,6 +728,8 @@
       let myProfile = null;            // { id, username, display_name, is_public }
       let socialReady = null;          // null = não verificado; false = SQL 2.2 ainda não rodado
       let extendedColumns = true;      // false se as colunas novas ainda não existem no banco
+      let detailsColumn = true;        // false se a coluna details (SQL 2.3) ainda não existe
+      let detailsWarned = false;
       let photoStorageReady = true;    // false se o bucket de fotos ainda não existe
       let barcodeContribution = null;  // código novo a ser ensinado à base comunitária ao salvar
       let scannerStream = null;
@@ -712,6 +817,26 @@
         $('forgotMessage').classList.add('hidden');
       }
 
+      function translateAuthError(msg, ctx) {
+        const m = String(msg || '').toLowerCase();
+        if (m.includes('invalid login credentials')) return 'E-mail ou senha incorretos.';
+        if (m.includes('email not confirmed')) return 'Falta confirmar seu e-mail. Abra o link que enviamos (olhe também o spam) e tente de novo.';
+        if (m.includes('already') || m.includes('registered')) return 'Este e-mail já está cadastrado. Clique em "Entrar".';
+        if (m.includes('not authorized')) return 'Não conseguimos enviar o e-mail de confirmação para este endereço agora. Avise quem te convidou para o GameVault.';
+        if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.';
+        if (m.includes('password')) return 'Senha fraca: use pelo menos 6 caracteres.';
+        if (m.includes('invalid') && m.includes('email')) return 'Esse e-mail parece inválido. Confira se digitou certo.';
+        return (ctx === 'signup' ? 'Não foi possível criar a conta: ' : 'Não foi possível entrar: ') + msg;
+      }
+      function showAuthNotice(text) {
+        const el = $('authError');
+        el.textContent = text;
+        el.style.color = '#34d399';
+        el.style.background = 'rgba(16,185,129,0.1)';
+        el.style.borderColor = 'rgba(16,185,129,0.3)';
+        el.classList.remove('hidden');
+      }
+
       async function handleLogin(e) {
         e.preventDefault();
         const email = $('loginEmail').value.trim();
@@ -733,9 +858,10 @@
         $('btnLogin').innerHTML = '<i class="fa-solid fa-right-to-bracket mr-1"></i> Entrar';
 
         if (response.error) {
-          $('authError').textContent = response.error.message.includes('Invalid login credentials')
-            ? 'E-mail ou senha incorretos.'
-            : 'Não foi possível entrar. Verifique os dados.';
+          $('authError').textContent = translateAuthError(response.error.message, 'login');
+          $('authError').style.color = '';
+          $('authError').style.background = '';
+          $('authError').style.borderColor = '';
           $('authError').classList.remove('hidden');
           return;
         }
@@ -773,7 +899,11 @@
 
         const response = await supabase.auth.signUp({
           email, password,
-          options: { data: { name: name || email.split('@')[0] } }
+          options: {
+            data: { name: name || email.split('@')[0] },
+            // depois de confirmar o e-mail, volta para esta página (mantém o ?u= do convite)
+            emailRedirectTo: location.origin + location.pathname + location.search
+          }
         });
 
         $('btnSignup').disabled = false;
@@ -781,9 +911,7 @@
 
         if (response.error) {
           const msg = response.error.message;
-          $('signupError').textContent = (msg.includes('registered') || msg.includes('already'))
-            ? 'Este e-mail já está cadastrado. Clique em "Entrar".'
-            : 'Não foi possível criar a conta.';
+          $('signupError').textContent = translateAuthError(msg, 'signup');
           $('signupError').classList.remove('hidden');
           // reset visual
           $('signupError').style.color = '';
@@ -798,14 +926,11 @@
           await afterLogin();
           showToast('Conta criada! Bem-vindo, ' + (name || email.split('@')[0]) + '!');
         } else if (response.data?.user) {
-          // conta criada mas precisa confirmar email
-          $('signupError').textContent = '✅ Conta criada! Confirme o e-mail na sua caixa de entrada e depois entre.';
-          $('signupError').style.color = '#34d399';
-          $('signupError').style.background = 'rgba(16,185,129,0.1)';
-          $('signupError').style.borderColor = 'rgba(16,185,129,0.3)';
-          $('signupError').classList.remove('hidden');
-          // volta pro login para o usuário entrar depois de confirmar
+          // conta criada mas precisa confirmar e-mail: volta pro login e SÓ DEPOIS mostra o aviso
+          // (antes o aviso era escondido pelo showAuthForm e a pessoa achava que nada tinha acontecido)
           showAuthForm('login');
+          $('loginEmail').value = email;
+          showAuthNotice('✅ Conta criada! Enviamos um link para ' + email + '. Abra o e-mail (olhe também o spam), clique no link e depois entre aqui.');
         }
       }
 
@@ -898,6 +1023,7 @@
             mainStoryHours: row.main_story_hours ?? null,
             completionistHours: row.completionist_hours ?? null,
             barcode: row.barcode || '',
+            details: (row.details && typeof row.details === 'object') ? row.details : {},
             trophies: row.trophies,
             platinum: row.platinum || false,
             serial: row.serial || '',
@@ -971,6 +1097,7 @@
           row.completionist_hours = item.completionistHours ?? null;
           row.barcode = item.barcode || null;
         }
+        if (detailsColumn) row.details = item.details || {};
 
         try {
           let { error } = await supabase.from('gamevault_items').upsert(row, { onConflict: 'id' });
@@ -980,6 +1107,14 @@
             extendedColumns = false;
             delete row.main_story_hours; delete row.completionist_hours; delete row.barcode;
             ({ error } = await supabase.from('gamevault_items').upsert(row, { onConflict: 'id' }));
+          }
+          // Banco ainda sem a coluna details (SQL 2.3): salva o resto e avisa uma vez
+          if (error && detailsColumn && /details/.test(error.message || '')) {
+            console.warn('Coluna details ausente; rode o SQL 2.3.', error);
+            detailsColumn = false;
+            delete row.details;
+            ({ error } = await supabase.from('gamevault_items').upsert(row, { onConflict: 'id' }));
+            if (!error && !detailsWarned) { detailsWarned = true; setTimeout(() => showToast('Item salvo, mas os campos novos precisam do SQL 2.3 no Supabase.', 5000), 2800); }
           }
           if (error) throw error;
           return true;
@@ -1184,13 +1319,13 @@
         $('itemId').value = '';
         $('itemCategory').value = 'Jogo';
         $('itemRarity').value = 'Comum';
-        $('itemCondition').value = 'Físico Completo (CIB)';
         $('itemRegion').value = '';
         $('itemLoaned').checked = false;
         $('itemLimited').checked = false;
         $('itemBarcode').value = '';
         barcodeContribution = null;
         setBarcodeStatus('Escaneie a caixa do jogo para preencher o nome e a plataforma automaticamente.', 'info');
+        updatePriceLabel();
         toggleSections();
         toggleLoan();
         $('btnDeleteItem').classList.toggle('hidden', !item);
@@ -1202,12 +1337,12 @@
           const radio = $('itemForm').querySelector('input[name="listType"][value="' + item.listType + '"]');
           if (radio) radio.checked = true;
           $('itemCategory').value = item.category;
+          toggleSections(item.condition || '');
           $('itemPlatform').value = item.platform || '';
           $('itemTitle').value = item.title || '';
           $('itemRarity').value = item.rarity || 'Comum';
           $('itemPrice').value = item.price != null ? item.price : '';
           $('itemMarketPrice').value = item.marketPrice != null ? item.marketPrice : '';
-          $('itemCondition').value = item.condition || 'Físico Completo (CIB)';
           $('itemRating').value = item.rating != null ? item.rating : '';
           $('itemHours').value = item.hours != null ? item.hours : '';
           $('itemTrophies').value = item.trophies != null ? item.trophies : '';
@@ -1222,8 +1357,12 @@
           $('itemLoanDate').value = item.loanDate || '';
           $('itemNotes').value = item.notes || '';
           $('itemBarcode').value = item.barcode || '';
+          const d = item.details || {};
+          DETAIL_FIELDS.forEach(([key, id]) => { $(id).value = d[key] || ''; });
+          if (!d.accessoryType) $('itemAccessoryType').value = 'Controle';
           setPhoto(safePhoto(item.photo) || null);
-          toggleSections();
+          updatePriceLabel();
+          toggleSections(item.condition || '');
           toggleLoan();
           updatePriceLabel();
         }
@@ -1232,13 +1371,60 @@
         if (item || !window.matchMedia("(pointer: coarse)").matches) setTimeout(() => $("itemTitle").focus(), 50);
       }
       function closeModal() { closeScanner(); $('itemModal').classList.add('hidden'); document.body.style.overflow = ''; editingId = null; pendingDeleteId = null; currentPhoto = null; }
-      function toggleSections() {
+      // Cada categoria mostra só os campos que fazem sentido para ela.
+      // Elementos com data-cats="Jogo,Console" aparecem só nessas categorias;
+      // data-lists="collection" some na lista de desejos (horas, nota, empréstimo...).
+      const CONDITION_OPTIONS = {
+        'Jogo': ['Físico Completo (CIB)', 'Lacrado (Sealed)', 'Sem Caixa (Loose)', 'Mídia Digital', 'Edição de Colecionador'],
+        'Console': ['Novo / Lacrado', 'Completo na caixa', 'Sem caixa', 'Com defeito / Para reparo'],
+        'Acessório / Edição Especial': ['Novo / Lacrado', 'Completo na caixa', 'Sem caixa', 'Com defeito / Para reparo']
+      };
+      const CATEGORY_LABELS = {
+        'Jogo': { title: 'Nome do jogo *', titlePh: 'Ex: Astro Bot', platform: 'Plataforma *', platformPh: 'Ex: PS5, Switch 2, PS4...', condition: 'Mídia / Estado' },
+        'Console': { title: 'Nome do console *', titlePh: 'Ex: PlayStation 5', platform: 'Família *', platformPh: 'Ex: PS5, Switch 2, Xbox Series X', condition: 'Estado' },
+        'Acessório / Edição Especial': { title: 'Nome do acessório *', titlePh: 'Ex: DualSense 30th Anniversary', platform: 'Compatível com *', platformPh: 'Ex: PS5', condition: 'Estado' }
+      };
+      // [chave em item.details, id do campo]
+      const DETAIL_FIELDS = [
+        ['playStatus', 'itemPlayStatus'], ['accessoryType', 'itemAccessoryType'], ['model', 'itemModel'],
+        ['storage', 'itemStorage'], ['consoleVersion', 'itemConsoleVersion'], ['voltage', 'itemVoltage'],
+        ['warranty', 'itemWarranty'], ['included', 'itemIncluded'], ['edition', 'itemEdition']
+      ];
+      function toggleSections(preferredCondition) {
         const cat = $('itemCategory').value;
-        $('gameSpecificSection').classList.toggle('hidden', cat !== 'Jogo');
-        $('controlSpecificSection').classList.toggle('hidden', !(cat === 'Console' || cat === 'Acessório / Edição Especial'));
+        const list = (document.querySelector('input[name="listType"]:checked') || {}).value || 'collection';
+        document.querySelectorAll('#itemForm [data-cats]').forEach(el => el.classList.toggle('hidden', !el.getAttribute('data-cats').split(',').includes(cat)));
+        document.querySelectorAll('#itemForm [data-lists]').forEach(el => el.classList.toggle('hidden', !el.getAttribute('data-lists').split(',').includes(list)));
+
+        const sel = $('itemCondition');
+        const current = (typeof preferredCondition === 'string') ? preferredCondition : sel.value;
+        const opts = (CONDITION_OPTIONS[cat] || CONDITION_OPTIONS['Jogo']).slice();
+        if (typeof preferredCondition === 'string' && preferredCondition && !opts.includes(preferredCondition)) opts.push(preferredCondition); // valor antigo
+        sel.innerHTML = opts.map(o => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('');
+        sel.value = opts.includes(current) ? current : opts[0];
+
+        const lb = CATEGORY_LABELS[cat] || CATEGORY_LABELS['Jogo'];
+        $('titleLabel').textContent = lb.title;
+        $('itemTitle').placeholder = lb.titlePh;
+        $('platformLabel').textContent = lb.platform;
+        $('itemPlatform').placeholder = lb.platformPh;
+        $('conditionLabel').textContent = (cat === 'Jogo' && list === 'wishlist') ? 'Mídia desejada' : lb.condition;
       }
+      // Campo escondido (outra categoria ou lista de desejos) não é salvo
+      function fieldShown(id) {
+        const hiddenAncestor = $(id).closest('.hidden');
+        return !hiddenAncestor || !$('itemForm').contains(hiddenAncestor);
+      }
+      function numField(id) { return (!fieldShown(id) || $(id).value === '') ? null : Number($(id).value); }
+      function textField(id) { return fieldShown(id) ? $(id).value.trim() : ''; }
+      function checkField(id) { return fieldShown(id) && $(id).checked; }
       function toggleLoan() { $('loanDetails').classList.toggle('hidden', !$('itemLoaned').checked); }
       function updatePriceLabel() { $('priceLabel').textContent = document.querySelector('input[name="listType"]:checked').value === 'wishlist' ? 'Preço Alvo (R$)' : 'Valor Pago (R$)'; }
+      function collectDetails() {
+        const d = {};
+        DETAIL_FIELDS.forEach(([key, id]) => { const v = textField(id); if (v) d[key] = v; });
+        return d;
+      }
       function autoFillHLTB() {
         const title = ($('itemTitle').value || '').trim().toLowerCase();
         if (!title) return;
@@ -1264,18 +1450,19 @@
           price: $('itemPrice').value === '' ? null : Number($('itemPrice').value),
           marketPrice: $('itemMarketPrice').value === '' ? null : Number($('itemMarketPrice').value),
           condition: $('itemCondition').value,
-          rating: $('itemRating').value === '' ? null : Number($('itemRating').value),
-          hours: $('itemHours').value === '' ? null : Number($('itemHours').value),
-          trophies: $('itemTrophies').value === '' ? null : Number($('itemTrophies').value),
-          mainStoryHours: $('itemMainStory').value === '' ? null : Number($('itemMainStory').value),
-          completionistHours: $('itemCompletionist').value === '' ? null : Number($('itemCompletionist').value),
-          platinum: $('itemPlatinum').checked,
-          serial: $('itemSerial').value.trim(),
-          region: $('itemRegion').value,
-          limitedEdition: $('itemLimited').checked,
-          loaned: $('itemLoaned').checked,
-          loanedTo: $('itemLoanedTo').value.trim(),
-          loanDate: $('itemLoanDate').value,
+          rating: numField('itemRating'),
+          hours: numField('itemHours'),
+          trophies: numField('itemTrophies'),
+          mainStoryHours: numField('itemMainStory'),
+          completionistHours: numField('itemCompletionist'),
+          platinum: checkField('itemPlatinum'),
+          serial: textField('itemSerial'),
+          region: textField('itemRegion'),
+          limitedEdition: checkField('itemLimited'),
+          loaned: checkField('itemLoaned'),
+          loanedTo: textField('itemLoanedTo'),
+          loanDate: textField('itemLoanDate'),
+          details: collectDetails(),
           notes: $('itemNotes').value.trim(),
           barcode: normalizeBarcode($('itemBarcode').value),
           createdAt: editingId ? (items.find(x => x.id === editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString()
@@ -1574,6 +1761,188 @@
           if (hit) onBarcodeDetected(hit);
           else setScannerStatus('Não achei um código nessa foto. Tente mais perto e com boa luz.', true);
         } catch (e) { console.error(e); setScannerStatus('Não consegui ler essa foto.', true); }
+      }
+
+
+      // =====================================================================
+      // ===== Escanear vários (modo sequência) ==============================
+      // =====================================================================
+      let batchQueue = [];          // { code, title, platform, category, source, busy, owned }
+      let batchStream = null;
+      let batchLoop = null;
+      let batchLast = { code: '', at: 0 };
+      let batchSaving = false;
+
+      function batchBeep() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          batchBeep.ctx = batchBeep.ctx || new Ctx();
+          const ctx = batchBeep.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = 1150; g.gain.value = 0.08;
+          o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + 0.09);
+        } catch (e) { /* sem som, tudo bem */ }
+        if (navigator.vibrate) navigator.vibrate(60);
+        const f = $('batchFlash'); f.style.opacity = '1'; setTimeout(() => { f.style.opacity = '0'; }, 180);
+      }
+      function setBatchStatus(msg, isError) {
+        const el = $('batchStatus');
+        el.textContent = msg;
+        el.className = 'text-sm text-center ' + (isError ? 'text-rose-300' : 'text-slate-300');
+      }
+      // 1º base da comunidade -> 2º UPCitemdb -> 3º pede o nome
+      async function resolveBarcode(code) {
+        try {
+          const { data, error } = await supabase.from('barcodes').select('title, platform, category').eq('code', code).maybeSingle();
+          if (!error && data) return { title: data.title, platform: data.platform || '', category: data.category || 'Jogo', source: 'community' };
+        } catch (e) { /* segue */ }
+        try {
+          const res = await fetchWithTimeout('https://api.upcitemdb.com/prod/trial/lookup?upc=' + code, 7000);
+          if (res.ok) {
+            const json = await res.json();
+            const it = json && json.items && json.items[0];
+            if (it && it.title) return { title: cleanProductTitle(it.title), platform: guessPlatform(it.title + ' ' + (it.category || '')), category: 'Jogo', source: 'upc' };
+          } else if (res.status === 429) return { title: '', platform: '', category: 'Jogo', source: 'limit' };
+        } catch (e) { /* segue */ }
+        return { title: '', platform: '', category: 'Jogo', source: 'none' };
+      }
+      async function teachBarcode(code, title, platform, category) {
+        try {
+          const { error } = await supabase.from('barcodes').insert({ code, title: title.slice(0, 200), platform: (platform || '').slice(0, 60) || null, category: category || 'Jogo' });
+          if (error && error.code !== '23505') throw error;
+        } catch (e) { console.warn('Não foi possível ensinar o código à base:', e); }
+      }
+      async function batchAddCode(code) {
+        if (!code) return;
+        const now = Date.now();
+        if (code === batchLast.code && now - batchLast.at < 3000) return; // mesmo código ainda na frente da câmera
+        batchLast = { code, at: now };
+        if (batchQueue.some(q => q.code === code)) { setBatchStatus('Esse já está na lista.'); return; }
+        batchBeep();
+        const entry = { code, title: '', platform: '', category: 'Jogo', source: '', busy: true, owned: items.some(i => i.barcode === code) };
+        batchQueue.unshift(entry);
+        renderBatch();
+        setBatchStatus('Lido: ' + code + '. Pode passar o próximo.');
+        const r = await resolveBarcode(code);
+        if (!batchQueue.includes(entry)) return; // removido enquanto buscava
+        entry.busy = false;
+        entry.source = r.source;
+        if (!entry.title) entry.title = r.title;
+        if (!entry.platform) entry.platform = r.platform;
+        entry.category = r.category || 'Jogo';
+        renderBatch();
+      }
+      function renderBatch() {
+        const list = $('batchList');
+        const named = batchQueue.filter(q => !q.busy && q.title.trim()).length;
+        $('btnBatchSave').disabled = !named || batchSaving;
+        $('btnBatchSave').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> ' + (named ? 'Salvar ' + named + (named === 1 ? ' item' : ' itens') : 'Salvar itens');
+        if (!batchQueue.length) { list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Nenhum código lido ainda.</p>'; return; }
+        list.innerHTML = batchQueue.map((q, idx) => {
+          const tag = q.busy ? '<span class="text-indigo-300"><i class="fa-solid fa-spinner fa-spin"></i> buscando…</span>'
+            : q.source === 'community' ? '<span class="text-emerald-300">base da comunidade</span>'
+            : q.source === 'upc' ? '<span class="text-emerald-300">encontrado, confira o nome</span>'
+            : '<span class="text-amber-300">código novo: digite o nome (fica salvo para todos)</span>';
+          const owned = q.owned ? ' <span class="text-rose-300">· você já tem esse código</span>' : '';
+          return '<div class="bg-slate-900/80 border ' + (!q.busy && !q.title ? 'border-amber-500/50' : 'border-slate-800') + ' rounded-xl p-2.5 space-y-2">' +
+            '<div class="flex items-center justify-between gap-2 text-[11px]"><span class="text-slate-500 font-mono">' + esc(q.code) + '</span><span class="truncate">' + tag + owned + '</span>' +
+            '<button type="button" data-batch-del="' + idx + '" class="w-7 h-7 shrink-0 rounded-lg bg-rose-600/15 hover:bg-rose-600/25 text-rose-400 cursor-pointer" title="Tirar da lista"><i class="fa-solid fa-xmark text-xs"></i></button></div>' +
+            '<div class="grid grid-cols-3 gap-2">' +
+            '<input type="text" data-batch-title="' + idx + '" value="' + esc(q.title) + '" placeholder="Nome do jogo" class="col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />' +
+            '<input type="text" data-batch-platform="' + idx + '" value="' + esc(q.platform) + '" list="platformsList" placeholder="' + esc($('batchPlatform').value.trim() || 'Plataforma') + '" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />' +
+            '</div></div>';
+        }).join('');
+      }
+      async function openBatch() {
+        batchQueue = [];
+        batchLast = { code: '', at: 0 };
+        renderBatch();
+        $('batchModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        setBatchStatus('Abrindo a câmera…');
+        let detector;
+        try { detector = await getDetector(); }
+        catch (e) { console.error(e); setBatchStatus('Não consegui carregar o leitor. Digite os códigos no campo acima.', true); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setBatchStatus('Este navegador não libera a câmera. Digite os códigos no campo acima.', true); return; }
+        try {
+          batchStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        } catch (e) {
+          setBatchStatus(e && e.name === 'NotAllowedError' ? 'Permissão da câmera negada. Libere nas configurações do navegador.' : 'Não foi possível abrir a câmera.', true);
+          return;
+        }
+        if ($('batchModal').classList.contains('hidden')) { stopBatchCamera(); return; }
+        const video = $('batchVideo');
+        video.srcObject = batchStream;
+        try { await video.play(); } catch (e) { /* iOS */ }
+        setBatchStatus('Aponte para o código de barras da primeira caixa.');
+        let busy = false;
+        batchLoop = setInterval(async () => {
+          if (busy || !batchLoop || video.readyState < 2) return;
+          busy = true;
+          try {
+            const found = await detector.detect(video);
+            const hit = found.map(c => normalizeBarcode(c.rawValue)).find(Boolean);
+            if (hit && batchLoop) batchAddCode(hit);
+          } catch (e) { /* quadro ruim */ }
+          busy = false;
+        }, 250);
+      }
+      function stopBatchCamera() {
+        clearInterval(batchLoop);
+        batchLoop = null;
+        if (batchStream) { batchStream.getTracks().forEach(t => t.stop()); batchStream = null; }
+        $('batchVideo').srcObject = null;
+      }
+      function closeBatch(force) {
+        const pending = batchQueue.filter(q => q.title.trim()).length;
+        if (!force && pending && !window.confirm('Fechar sem salvar ' + pending + ' item(ns) da lista?')) return;
+        stopBatchCamera();
+        $('batchModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        batchQueue = [];
+      }
+      function hltbFor(title) {
+        const t = (title || '').trim().toLowerCase();
+        let f = HLTB_DATA[t];
+        if (!f) { const k = Object.keys(HLTB_DATA).find(k => t.includes(k)); if (k) f = HLTB_DATA[k]; }
+        return f || null;
+      }
+      async function saveBatch() {
+        if (batchSaving) return;
+        const defPlatform = $('batchPlatform').value.trim();
+        const ready = batchQueue.filter(q => !q.busy && q.title.trim());
+        const noPlatform = ready.find(q => !q.platform.trim() && !defPlatform);
+        if (noPlatform) { showToast('Falta a plataforma de "' + noPlatform.title + '". Preencha ou use a plataforma padrão.', 4000); return; }
+        batchSaving = true;
+        renderBatch();
+        let ok = 0;
+        for (const q of ready) {
+          const title = q.title.trim();
+          const platform = q.platform.trim() || defPlatform;
+          const h = hltbFor(title);
+          const item = {
+            id: 'it-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+            listType: 'collection', photo: '', category: q.category || 'Jogo', platform, title,
+            rarity: 'Comum', price: null, marketPrice: null, condition: 'Físico Completo (CIB)', rating: null,
+            hours: null, trophies: null, mainStoryHours: h ? (h.main || null) : null, completionistHours: h ? (h.completionist || null) : null,
+            platinum: false, serial: '', region: '', limitedEdition: false, loaned: false, loanedTo: '', loanDate: '', notes: '',
+            barcode: q.code, details: {}, createdAt: new Date().toISOString()
+          };
+          setBatchStatus('Salvando ' + (ok + 1) + ' de ' + ready.length + '…');
+          if (await saveToSupabase(item)) {
+            items.unshift(item);
+            ok++;
+            batchQueue = batchQueue.filter(x => x !== q);
+            if (q.source !== 'community') teachBarcode(q.code, title, platform, item.category);
+          }
+        }
+        batchSaving = false;
+        render();
+        renderBatch();
+        if (ok === ready.length && !batchQueue.length) { closeBatch(true); showToast(ok + (ok === 1 ? ' item adicionado!' : ' itens adicionados ao acervo!')); }
+        else if (ok === ready.length) setBatchStatus(ok + ' salvos. Os que estão sem nome continuam na lista.');
+        else setBatchStatus('Alguns itens não foram salvos. Verifique a conexão e tente de novo.', true);
       }
 
       // =====================================================================
@@ -1950,7 +2319,7 @@
         $('filterLoan').addEventListener('change', () => { renderGrid(); });
         $('itemCategory').addEventListener('change', toggleSections);
         $('itemLoaned').addEventListener('change', toggleLoan);
-        document.querySelectorAll('input[name="listType"]').forEach(r => r.addEventListener('change', updatePriceLabel));
+        document.querySelectorAll('input[name="listType"]').forEach(r => r.addEventListener('change', () => { updatePriceLabel(); toggleSections(); }));
         $('btnSearchHLTB').addEventListener('click', () => { const q = encodeURIComponent($('itemTitle').value.trim()); window.open('https://howlongtobeat.com/search?q=' + q, '_blank'); });
 
         // Preenchimento automático HLTB
@@ -1974,6 +2343,31 @@
         $('btnLookupBarcode').addEventListener('click', () => lookupBarcode($('itemBarcode').value));
         $('itemBarcode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lookupBarcode($('itemBarcode').value); } });
         $('btnCloseScanner').addEventListener('click', closeScanner);
+        $('btnBatchScan').addEventListener('click', openBatch);
+        $('btnCloseBatch').addEventListener('click', () => closeBatch(false));
+        $('btnBatchCancel').addEventListener('click', () => closeBatch(false));
+        $('btnBatchSave').addEventListener('click', saveBatch);
+        $('batchManualForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = normalizeBarcode($('batchManualCode').value);
+          if (!code) { setBatchStatus('Código inválido: use de 8 a 14 números.', true); return; }
+          $('batchManualCode').value = '';
+          batchLast = { code: '', at: 0 };
+          batchAddCode(code);
+        });
+        $('batchPlatform').addEventListener('input', renderBatch);
+        $('batchList').addEventListener('input', (e) => {
+          const t = e.target;
+          if (t.hasAttribute('data-batch-title')) { const q = batchQueue[+t.getAttribute('data-batch-title')]; if (q) q.title = t.value; }
+          if (t.hasAttribute('data-batch-platform')) { const q = batchQueue[+t.getAttribute('data-batch-platform')]; if (q) q.platform = t.value; }
+          const named = batchQueue.filter(q => !q.busy && q.title.trim()).length;
+          $('btnBatchSave').disabled = !named || batchSaving;
+          $('btnBatchSave').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i> ' + (named ? 'Salvar ' + named + (named === 1 ? ' item' : ' itens') : 'Salvar itens');
+        });
+        $('batchList').addEventListener('click', (e) => {
+          const del = e.target.closest('[data-batch-del]');
+          if (del) { batchQueue.splice(+del.getAttribute('data-batch-del'), 1); renderBatch(); }
+        });
         $('scannerFileInput').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) scanFromFile(f); e.target.value = ''; });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('scannerModal').classList.contains('hidden')) closeScanner(); });
 
