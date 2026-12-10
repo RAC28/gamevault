@@ -2676,10 +2676,32 @@
           ['fa-heart', 'text-rose-400', 'bg-rose-500/10', 'Na wishlist', wish.length]
         ];
         let tab = 'collection';
+        let plat = 'all'; // igual à sua coleção: primeiro os consoles, depois os itens de cada um
         const draw = () => {
-          const list = tab === 'collection' ? coll : wish;
-          c.querySelector('[data-shared-grid]').innerHTML = list.length ? list.map(sharedCardHTML).join('')
-            : '<p class="text-sm text-slate-500 col-span-full text-center py-10">' + (tab === 'collection' ? 'Nenhum item na coleção ainda.' : 'Wishlist vazia.') + '</p>';
+          const all = tab === 'collection' ? coll : wish;
+          const grid = c.querySelector('[data-shared-grid]');
+          const head = c.querySelector('[data-shared-head]');
+          if (!all.length) {
+            head.classList.add('hidden');
+            grid.className = 'grid grid-cols-1 gap-5';
+            grid.innerHTML = '<p class="text-sm text-slate-500 text-center py-10">' + (tab === 'collection' ? 'Nenhum item na coleção ainda.' : 'Wishlist vazia.') + '</p>';
+          } else if (plat === 'all') {
+            const groups = {};
+            all.forEach(i => { const k = platformKey(i.platform); (groups[k] = groups[k] || []).push(i); });
+            const names = Object.keys(groups).sort((a, b) => (a === 'Sem plataforma') - (b === 'Sem plataforma') || groups[b].length - groups[a].length);
+            head.classList.add('hidden');
+            grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4';
+            grid.innerHTML = names.map(n => shelfTileHTML(n, groups[n])).join('');
+          } else {
+            const list = all.filter(i => platformKey(i.platform) === plat);
+            const st = platformStyle(plat);
+            head.classList.remove('hidden');
+            head.innerHTML = '<button type="button" data-shared-back class="w-10 h-10 shrink-0 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-700 cursor-pointer" title="Voltar aos consoles"><i class="fa-solid fa-arrow-left"></i></button>' +
+              '<div class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-lg bg-gradient-to-br ' + st.grad + ' ' + st.text + '"><i class="' + st.icon + '"></i></div>' +
+              '<div class="min-w-0"><h3 class="text-lg font-extrabold text-white leading-tight truncate">' + esc(plat) + '</h3><p class="text-xs text-slate-400">' + list.length + (list.length === 1 ? ' item' : ' itens') + '</p></div>';
+            grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5';
+            grid.innerHTML = list.map(sharedCardHTML).join('');
+          }
           c.querySelectorAll('[data-shared-tab]').forEach(b => {
             const on = b.getAttribute('data-shared-tab') === tab;
             b.className = 'px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ' + (on ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
@@ -2690,8 +2712,17 @@
           '<div><h2 class="text-xl font-extrabold text-white">Coleção de ' + esc(name) + '</h2><p class="text-sm text-indigo-300">@' + esc(result.owner.username) + '</p></div></div>' +
           '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">' + tiles.map(t => '<div class="glass rounded-2xl p-4 border border-slate-800"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl ' + t[2] + ' flex items-center justify-center ' + t[1] + '"><i class="fa-solid ' + t[0] + '"></i></div><div><p class="text-xs text-slate-400">' + t[3] + '</p><p class="text-lg font-extrabold text-white leading-tight">' + esc(t[4]) + '</p></div></div></div>').join('') + '</div>' +
           '<div class="flex gap-2 mb-4"><button type="button" data-shared-tab="collection">Coleção (' + coll.length + ')</button><button type="button" data-shared-tab="wishlist">Wishlist (' + wish.length + ')</button></div>' +
+          '<div data-shared-head class="hidden mb-4 flex items-center gap-3"></div>' +
           '<div data-shared-grid class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>';
-        c.querySelectorAll('[data-shared-tab]').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-shared-tab'); draw(); }));
+        c.querySelectorAll('[data-shared-tab]').forEach(b => b.addEventListener('click', () => { tab = b.getAttribute('data-shared-tab'); plat = 'all'; draw(); }));
+        // o mesmo container é reaproveitado para outros amigos: troca o "ouvinte" anterior
+        if (c._gvSharedClick) c.removeEventListener('click', c._gvSharedClick);
+        c._gvSharedClick = (e) => {
+          const tile = e.target.closest('[data-platform]');
+          if (tile && c.contains(tile)) { plat = tile.getAttribute('data-platform'); draw(); c.querySelector('[data-shared-head]').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+          if (e.target.closest('[data-shared-back]')) { plat = 'all'; draw(); }
+        };
+        c.addEventListener('click', c._gvSharedClick);
         draw();
       }
       async function openSharedView(username) {
