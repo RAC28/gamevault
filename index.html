@@ -155,9 +155,9 @@
             <i class="fa-solid fa-cloud text-indigo-400"></i>
             <span class="hidden sm:inline">Backup</span>
           </button>
-          <button type="button" id="btnBatchScan" title="Escanear vários" aria-label="Escanear vários" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-2 border border-slate-700 transition cursor-pointer">
-            <i class="fa-solid fa-barcode text-indigo-400"></i>
-            <span class="hidden sm:inline">Escanear vários</span>
+          <button type="button" id="btnBatchScan" title="Adicionar vários" aria-label="Adicionar vários" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-2 border border-slate-700 transition cursor-pointer">
+            <i class="fa-solid fa-layer-group text-indigo-400"></i>
+            <span class="hidden sm:inline">Adicionar vários</span>
           </button>
           <button type="button" id="btnOpenNewItem" title="Adicionar item" aria-label="Adicionar item" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-lg transition cursor-pointer">
             <i class="fa-solid fa-plus"></i>
@@ -217,6 +217,17 @@
           </div>
         </div>
         <div class="flex items-center gap-2 overflow-x-auto pb-1" id="platformPills"></div>
+      </div>
+
+      <!-- Estantes por console: a coleção começa aqui; tocar num console mostra só os itens dele -->
+      <div id="consoleShelves" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      <div id="platformHeader" class="hidden mb-4 flex items-center gap-3">
+        <button type="button" id="btnBackToShelves" class="w-10 h-10 shrink-0 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-700 cursor-pointer" title="Voltar aos consoles"><i class="fa-solid fa-arrow-left"></i></button>
+        <div id="platformHeaderBadge" class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-white text-lg"></div>
+        <div class="min-w-0">
+          <h2 id="platformHeaderTitle" class="text-lg font-extrabold text-white leading-tight truncate"></h2>
+          <p id="platformHeaderSub" class="text-xs text-slate-400"></p>
+        </div>
       </div>
 
       <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
@@ -373,13 +384,14 @@
               <datalist id="platformsList">
                 <option value="PS5"><option value="Switch 2"><option value="PS4"><option value="PS3"><option value="Nintendo Switch"><option value="Xbox Series X">
               </datalist>
+              <datalist id="gameTitlesList"></datalist>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-300 mb-1" id="titleLabel">Nome do jogo *</label>
-              <input type="text" id="itemTitle" required placeholder="Ex: DualSense 30th Anniversary ou Astro Bot" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+              <input type="text" id="itemTitle" list="gameTitlesList" autocomplete="off" required placeholder="Ex: DualSense 30th Anniversary ou Astro Bot" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Nível de Raridade</label>
@@ -639,7 +651,7 @@
     <div id="batchModal" class="fixed inset-0 z-[80] hidden bg-black/90 flex items-center justify-center p-3">
       <div class="glass rounded-2xl w-full max-w-lg border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[95vh]">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-          <h2 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-layer-group text-indigo-400"></i> Escanear vários</h2>
+          <h2 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-layer-group text-indigo-400"></i> Adicionar vários</h2>
           <button type="button" id="btnCloseBatch" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="relative bg-black aspect-[16/9] shrink-0">
@@ -650,13 +662,20 @@
         <div class="p-4 space-y-3 overflow-y-auto">
           <p id="batchStatus" class="text-sm text-slate-300 text-center">Abrindo a câmera…</p>
           <div class="grid grid-cols-2 gap-2">
+            <label id="btnShelfPhoto" class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-camera"></i> Foto da estante
+              <input type="file" id="shelfPhotoInput" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="btnBatchManual" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-700 flex items-center justify-center gap-2 cursor-pointer"><i class="fa-solid fa-keyboard"></i> Pelo nome</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
             <input type="text" id="batchPlatform" list="platformsList" placeholder="Plataforma padrão (ex: PS5)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
             <form id="batchManualForm" class="flex gap-2">
               <input type="text" id="batchManualCode" inputmode="numeric" maxlength="14" placeholder="digitar código" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
               <button type="submit" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm border border-slate-700 cursor-pointer" title="Adicionar código"><i class="fa-solid fa-plus"></i></button>
             </form>
           </div>
-          <p class="text-[11px] text-slate-500 text-center">Passe uma caixa atrás da outra: cada bipe entra na lista. Confira os nomes e salve tudo de uma vez.</p>
+          <p class="text-[11px] text-slate-500 text-center">Passe os códigos de barras na câmera, tire uma foto das lombadas ou digite o nome. Tudo entra na lista: confira e salve de uma vez. Na foto, chegue perto (até uns 12 jogos) e deixe as lombadas retas.</p>
           <div id="batchList" class="space-y-2"></div>
         </div>
         <div class="px-4 py-3 border-t border-slate-800 flex gap-2">
@@ -1163,13 +1182,26 @@
 
       // ===== Filtragem =====
       function currentTabItems() { return items.filter(i => i.listType === activeTab); }
+      // "ps5", "PlayStation 5" e "PS5" viram a mesma estante
+      function platformKey(p) { const t = String(p || '').trim(); return t ? (guessPlatform(t) || t) : 'Sem plataforma'; }
+      const PLATFORM_STYLES = [
+        [/^PS5$/, 'fa-brands fa-playstation', 'from-slate-100 to-blue-200', 'text-blue-900'],
+        [/^PS/, 'fa-brands fa-playstation', 'from-blue-600 to-indigo-800', 'text-white'],
+        [/xbox/i, 'fa-brands fa-xbox', 'from-green-600 to-emerald-800', 'text-white'],
+        [/switch|wii|3ds|nintendo/i, 'fa-solid fa-gamepad', 'from-red-500 to-rose-700', 'text-white'],
+        [/pc|steam/i, 'fa-brands fa-steam', 'from-slate-600 to-slate-800', 'text-white']
+      ];
+      function platformStyle(name) {
+        const hit = PLATFORM_STYLES.find(([re]) => re.test(name));
+        return hit ? { icon: hit[1], grad: hit[2], text: hit[3] } : { icon: 'fa-solid fa-compact-disc', grad: 'from-slate-700 to-slate-900', text: 'text-white' };
+      }
       function filteredItems() {
         const q = ($('searchInput').value || '').trim().toLowerCase();
         const cat = $('filterCategory').value;
         const rar = $('filterRarity').value;
         const loan = $('filterLoan').value;
         return currentTabItems().filter(i => {
-          if (activePlatform !== 'all' && i.platform !== activePlatform) return false;
+          if (activePlatform !== 'all' && platformKey(i.platform) !== activePlatform) return false;
           if (cat !== 'all' && i.category !== cat) return false;
           if (rar !== 'all' && i.rarity !== rar) return false;
           if (loan === 'loaned' && !i.loaned) return false;
@@ -1182,15 +1214,16 @@
       // ===== Renderização =====
       function renderPlatformPills() {
         const platforms = {};
-        currentTabItems().forEach(i => { if (i.platform) platforms[i.platform] = (platforms[i.platform] || 0) + 1; });
-        const names = Object.keys(platforms);
+        currentTabItems().forEach(i => { const k = platformKey(i.platform); platforms[k] = (platforms[k] || 0) + 1; });
+        const names = Object.keys(platforms).sort((a, b) => platforms[b] - platforms[a]);
         const pillEl = $('platformPills');
-        let html = '<button type="button" data-p="all" class="pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ' + (activePlatform === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700') + '">Todas (' + currentTabItems().length + ')</button>';
+        pillEl.classList.toggle('hidden', activePlatform === 'all');
+        let html = '<button type="button" data-p="all" class="pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700"><i class="fa-solid fa-table-cells-large mr-1"></i>Todos os consoles</button>';
         names.forEach(n => {
           html += '<button type="button" data-p="' + esc(n) + '" class="pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ' + (activePlatform === n ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700') + '">' + esc(n) + ' (' + platforms[n] + ')</button>';
         });
         pillEl.innerHTML = html;
-        pillEl.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => { activePlatform = b.getAttribute('data-p'); render(); }));
+        pillEl.querySelectorAll('.pill').forEach(b => b.addEventListener('click', () => openPlatform(b.getAttribute('data-p'))));
       }
 
       // Só aceita fotos em data:image ou http(s) — evita injeção via backup importado
@@ -1241,9 +1274,64 @@
           '</div></div>';
       }
 
+      function shelfTileHTML(name, list) {
+        const st = platformStyle(name);
+        const games = list.filter(i => i.category === 'Jogo').length;
+        const consoles = list.filter(i => i.category === 'Console').length;
+        const acc = list.length - games - consoles;
+        const parts = [];
+        if (games) parts.push(games + (games === 1 ? ' jogo' : ' jogos'));
+        if (consoles) parts.push(consoles + (consoles === 1 ? ' console' : ' consoles'));
+        if (acc) parts.push(acc + (acc === 1 ? ' acessório' : ' acessórios'));
+        const covers = list.map(i => safePhoto(i.photo)).filter(Boolean).slice(0, 3);
+        const coverStrip = covers.length
+          ? '<div class="flex -space-x-3 mt-3">' + covers.map(c => '<img src="' + esc(c) + '" alt="" loading="lazy" class="w-10 h-14 object-cover rounded-md border-2 border-white/40 shadow" />').join('') + '</div>'
+          : '';
+        return '<button type="button" data-platform="' + esc(name) + '" class="card-hover text-left rounded-2xl p-4 bg-gradient-to-br ' + st.grad + ' ' + st.text + ' shadow-lg cursor-pointer min-h-[140px] flex flex-col">' +
+          '<div class="flex items-center justify-between"><i class="' + st.icon + ' text-2xl opacity-90"></i><span class="text-xs font-bold px-2 py-0.5 rounded-full bg-black/20">' + list.length + '</span></div>' +
+          '<p class="mt-3 text-xl font-extrabold leading-tight">' + esc(name) + '</p>' +
+          '<p class="text-xs opacity-80">' + (parts.join(' · ') || 'vazio') + '</p>' +
+          coverStrip + '</button>';
+      }
+      function openPlatform(name, fromHistory) {
+        if (name === activePlatform) return;
+        const entering = activePlatform === 'all' && name !== 'all';
+        activePlatform = name;
+        if (!fromHistory) {
+          try {
+            if (entering) history.pushState({ gvPlatform: name }, '');
+            else if (name === 'all' && history.state && history.state.gvPlatform) { history.back(); return; }
+            else history.replaceState(name === 'all' ? null : { gvPlatform: name }, '');
+          } catch (e) { /* sem histórico, tudo bem */ }
+        }
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       function renderGrid() {
+        const q = ($('searchInput').value || '').trim();
         const list = filteredItems();
-        $('itemsGrid').innerHTML = list.map(cardHTML).join('');
+        // Sem console escolhido e sem busca: mostra as estantes por console
+        const showShelves = activePlatform === 'all' && !q;
+        $('consoleShelves').classList.toggle('hidden', !showShelves);
+        $('itemsGrid').classList.toggle('hidden', showShelves);
+        $('platformHeader').classList.toggle('hidden', activePlatform === 'all');
+        if (showShelves) {
+          const groups = {};
+          list.forEach(i => { const k = platformKey(i.platform); (groups[k] = groups[k] || []).push(i); });
+          const names = Object.keys(groups).sort((a, b) => (a === 'Sem plataforma') - (b === 'Sem plataforma') || groups[b].length - groups[a].length);
+          $('consoleShelves').innerHTML = names.map(n => shelfTileHTML(n, groups[n])).join('');
+          $('itemsGrid').innerHTML = '';
+        } else {
+          $('consoleShelves').innerHTML = '';
+          $('itemsGrid').innerHTML = list.map(cardHTML).join('');
+        }
+        if (activePlatform !== 'all') {
+          const st = platformStyle(activePlatform);
+          $('platformHeaderBadge').className = 'w-10 h-10 shrink-0 rounded-xl flex items-center justify-center text-lg bg-gradient-to-br ' + st.grad + ' ' + st.text;
+          $('platformHeaderBadge').innerHTML = '<i class="' + st.icon + '"></i>';
+          $('platformHeaderTitle').textContent = activePlatform;
+          $('platformHeaderSub').textContent = list.length + (list.length === 1 ? ' item' : ' itens') + (activeTab === 'wishlist' ? ' na lista de desejos' : ' na coleção');
+        }
         $('emptyState').classList.toggle('hidden', list.length > 0);
       }
       function renderCounts() {
@@ -1278,6 +1366,7 @@
       function render() {
         renderPlatformPills();
         renderGrid();
+        setTimeout(ensureAutoCovers, 400);
         renderCounts();
         if (!$('view-stats').classList.contains('hidden')) renderStats();
       }
@@ -1286,6 +1375,7 @@
       function switchTab(tab) {
         activeTab = tab;
         activePlatform = 'all';
+        try { if (history.state && history.state.gvPlatform) history.replaceState(null, ''); } catch (e) { /* ok */ }
         document.querySelectorAll('.tab-btn').forEach(b => {
           const active = b.getAttribute('data-tab') === tab;
           b.classList.toggle('border-indigo-500', active);
@@ -1420,6 +1510,16 @@
       function checkField(id) { return fieldShown(id) && $(id).checked; }
       function toggleLoan() { $('loanDetails').classList.toggle('hidden', !$('itemLoaned').checked); }
       function updatePriceLabel() { $('priceLabel').textContent = document.querySelector('input[name="listType"]:checked').value === 'wishlist' ? 'Preço Alvo (R$)' : 'Valor Pago (R$)'; }
+      // Mantém marcas internas (capa automática) ao editar o item
+      function mergeInternalDetails(d) {
+        const old = editingId ? (items.find(x => x.id === editingId) || {}) : {};
+        const od = old.details || {};
+        const newPhoto = currentPhoto || '';
+        if (od.coverAuto && newPhoto && newPhoto === old.photo) d.coverAuto = true;   // segue com a capa automática
+        else if (od.coverAuto && !newPhoto) d.coverTried = true;                      // tirou a capa: não busca de novo
+        else if (od.coverTried) d.coverTried = true;
+        return d;
+      }
       function collectDetails() {
         const d = {};
         DETAIL_FIELDS.forEach(([key, id]) => { const v = textField(id); if (v) d[key] = v; });
@@ -1462,7 +1562,7 @@
           loaned: checkField('itemLoaned'),
           loanedTo: textField('itemLoanedTo'),
           loanDate: textField('itemLoanDate'),
-          details: collectDetails(),
+          details: mergeInternalDetails(collectDetails()),
           notes: $('itemNotes').value.trim(),
           barcode: normalizeBarcode($('itemBarcode').value),
           createdAt: editingId ? (items.find(x => x.id === editingId)?.createdAt || new Date().toISOString()) : new Date().toISOString()
@@ -1570,6 +1670,56 @@
       }
 
       // =====================================================================
+      // ===== Função no servidor (Supabase Edge Function "gamevault-api") ====
+      // =====================================================================
+      // Faz o que o navegador não consegue sozinho: buscar capas oficiais (IGDB)
+      // e consultar o UPCitemdb sem o bloqueio de CORS. Se a função ainda não
+      // foi criada no Supabase, o site segue funcionando sem esses extras.
+      let gvApiAvailable = true;
+      async function callGvApi(payload) {
+        if (!gvApiAvailable) return null;
+        try {
+          const { data, error } = await supabase.functions.invoke('gamevault-api', { body: payload });
+          if (error) {
+            const status = error.context && error.context.status;
+            if (!status || status === 404 || status >= 500 || /Failed to send|not found/i.test(error.message || '')) gvApiAvailable = false;
+            console.warn('gamevault-api indisponível:', error.message || error);
+            return null;
+          }
+          return data;
+        } catch (e) { gvApiAvailable = false; return null; }
+      }
+
+      // ===== Capas automáticas =====
+      // Jogo sem foto: busca a capa oficial uma vez e guarda no item.
+      let coverQueueRunning = false;
+      function needsAutoCover(i) {
+        const d = i.details || {};
+        return i.category === 'Jogo' && !safePhoto(i.photo) && !d.coverTried && i.title;
+      }
+      async function ensureAutoCovers() {
+        if (coverQueueRunning || !gvApiAvailable || !currentUser) return;
+        coverQueueRunning = true;
+        try {
+          let changed = 0;
+          for (const item of items.filter(needsAutoCover).slice(0, 40)) {
+            if (!gvApiAvailable) break;
+            const res = await callGvApi({ action: 'cover', title: item.title, platform: item.platform || '' });
+            if (!gvApiAvailable) break; // função não existe: não marca nada
+            const d = Object.assign({}, item.details || {});
+            if (res && res.url) { item.photo = res.url; d.coverAuto = true; }
+            else if (res && !res.error && !res.reason) d.coverTried = true; // não achou: não tenta de novo
+            else break; // função sem as chaves do IGDB ou fora do ar: tenta outro dia
+            item.details = d;
+            await saveToSupabase(item);
+            changed++;
+            if (changed % 4 === 0) renderGrid();
+          }
+          if (changed) renderGrid();
+        } finally { coverQueueRunning = false; }
+      }
+
+      // =====================================================================
       // ===== Código de barras ==============================================
       // =====================================================================
       function normalizeBarcode(v) {
@@ -1615,6 +1765,17 @@
         try { return await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } }); }
         finally { clearTimeout(t); }
       }
+      // UPCitemdb: pela função do servidor (o site direto é bloqueado por CORS)
+      async function upcLookup(code) {
+        const viaApi = await callGvApi({ action: 'upc', code });
+        if (viaApi) return viaApi;
+        try {
+          const res = await fetchWithTimeout('https://api.upcitemdb.com/prod/trial/lookup?upc=' + code, 7000);
+          if (res.status === 429) return { limit: true };
+          if (res.ok) return await res.json();
+        } catch (e) { /* bloqueado pelo navegador */ }
+        return null;
+      }
       function applyBarcodeResult(title, platform, category) {
         if (title) $('itemTitle').value = title;
         if (platform) $('itemPlatform').value = platform;
@@ -1640,9 +1801,13 @@
         } catch (e) { console.warn('Base comunitária de códigos indisponível:', e); }
 
         try {
-          const res = await fetchWithTimeout('https://api.upcitemdb.com/prod/trial/lookup?upc=' + code, 7000);
-          if (res.ok) {
-            const json = await res.json();
+          const json = await upcLookup(code);
+          if (json && json.limit) {
+            barcodeContribution = code;
+            setBarcodeStatus('Limite diário de buscas atingido. Digite o nome: ao salvar, o código fica ensinado para todos.', 'warn');
+            return;
+          }
+          if (json) {
             const it = json && json.items && json.items[0];
             if (it && it.title) {
               const title = cleanProductTitle(it.title);
@@ -1651,10 +1816,6 @@
               setBarcodeStatus('Encontrado: ' + title + '. Confira o nome antes de salvar, ele vai ajudar outros colecionadores.', 'ok');
               return;
             }
-          } else if (res.status === 429) {
-            barcodeContribution = code;
-            setBarcodeStatus('Limite diário de buscas atingido. Digite o nome: ao salvar, o código fica ensinado para todos.', 'warn');
-            return;
           }
         } catch (e) { console.warn('Busca externa de código falhou:', e); }
 
@@ -1764,6 +1925,284 @@
       }
 
 
+
+      // Lista inicial de títulos para a leitura gratuita da foto da estante.
+      // [nome, plataforma quando o jogo só existe em uma]. Os títulos da base da
+      // comunidade (tabela barcodes) entram automaticamente junto com estes.
+      const GAME_CATALOG = [
+        ['Bloodborne', 'PS4'], ['Crash Team Racing Nitro-Fueled', ''], ['Crash Bandicoot N. Sane Trilogy', ''],
+        ['Crash Bandicoot 4: It\'s About Time', ''], ['Spyro Reignited Trilogy', ''],
+        ['Dragon Age: Inquisition', ''], ['Dragon Age: The Veilguard', ''], ['Mass Effect Legendary Edition', ''],
+        ['FIFA 17', ''], ['FIFA 18', ''], ['FIFA 19', ''], ['FIFA 20', ''], ['FIFA 21', ''], ['FIFA 22', ''], ['FIFA 23', ''],
+        ['EA Sports FC 24', ''], ['EA Sports FC 25', ''], ['EA Sports FC 26', ''], ['PES 2019', ''], ['eFootball', ''],
+        ['NBA 2K24', ''], ['NBA 2K25', ''], ['Madden NFL 25', ''],
+        ['Tom Clancy\'s Ghost Recon Wildlands', ''], ['Tom Clancy\'s Ghost Recon Breakpoint', ''], ['Tom Clancy\'s The Division 2', ''],
+        ['Rainbow Six Siege', ''],
+        ['Horizon Zero Dawn', ''], ['Horizon Forbidden West', ''],
+        ['Mortal Kombat X', ''], ['Mortal Kombat 11', ''], ['Mortal Kombat 1', ''],
+        ['Red Dead Redemption', ''], ['Red Dead Redemption 2', ''],
+        ['Grand Theft Auto V', ''], ['Grand Theft Auto VI', ''], ['Grand Theft Auto: The Trilogy', ''],
+        ['Street Fighter V', ''], ['Street Fighter 6', ''], ['Tekken 7', ''], ['Tekken 8', ''],
+        ['The Last of Us Remastered', 'PS4'], ['The Last of Us Part I', 'PS5'], ['The Last of Us Part II', ''],
+        ['The Witcher 3: Wild Hunt', ''], ['Cyberpunk 2077', ''],
+        ['Uncharted: The Nathan Drake Collection', 'PS4'], ['Uncharted 4: A Thief\'s End', 'PS4'],
+        ['Uncharted: The Lost Legacy', 'PS4'], ['Uncharted: Legacy of Thieves Collection', 'PS5'],
+        ['Death Stranding', ''], ['Death Stranding Director\'s Cut', 'PS5'], ['Death Stranding 2: On the Beach', 'PS5'],
+        ['Elden Ring', ''], ['Dark Souls III', ''], ['Dark Souls Remastered', ''], ['Sekiro: Shadows Die Twice', ''],
+        ['Demon\'s Souls', 'PS5'], ['Lies of P', ''],
+        ['Clair Obscur: Expedition 33', ''],
+        ['Final Fantasy VII Remake', ''], ['Final Fantasy VII Rebirth', 'PS5'], ['Final Fantasy XVI', ''], ['Final Fantasy XV', ''],
+        ['Metaphor: ReFantazio', ''], ['Persona 5 Royal', ''], ['Persona 3 Reload', ''],
+        ['God of War Collection', 'PS3'], ['God of War III', 'PS3'], ['God of War', 'PS4'], ['God of War Ragnarök', ''],
+        ['Marvel\'s Spider-Man', 'PS4'], ['Marvel\'s Spider-Man: Miles Morales', ''], ['Marvel\'s Spider-Man 2', 'PS5'],
+        ['Ghost of Tsushima', ''], ['Ghost of Yotei', 'PS5'], ['Days Gone', 'PS4'], ['Gran Turismo 7', ''],
+        ['Ratchet & Clank: Rift Apart', 'PS5'], ['Returnal', 'PS5'], ['Astro Bot', 'PS5'], ['Stellar Blade', 'PS5'],
+        ['Detroit: Become Human', 'PS4'], ['Until Dawn', ''], ['Infamous Second Son', 'PS4'],
+        ['Resident Evil 2', ''], ['Resident Evil 3', ''], ['Resident Evil 4', ''], ['Resident Evil Village', ''], ['Resident Evil 7', ''],
+        ['Silent Hill 2', 'PS5'], ['Dead Space', ''],
+        ['Assassin\'s Creed Origins', ''], ['Assassin\'s Creed Odyssey', ''], ['Assassin\'s Creed Valhalla', ''],
+        ['Assassin\'s Creed Mirage', ''], ['Assassin\'s Creed Shadows', ''], ['Far Cry 5', ''], ['Far Cry 6', ''],
+        ['Call of Duty: Modern Warfare', ''], ['Call of Duty: Black Ops 6', ''], ['Battlefield 1', ''], ['Battlefield 6', ''],
+        ['Hogwarts Legacy', ''], ['Star Wars Jedi: Fallen Order', ''], ['Star Wars Jedi: Survivor', ''],
+        ['Batman: Arkham Knight', ''], ['Marvel\'s Guardians of the Galaxy', ''], ['Black Myth: Wukong', ''],
+        ['Baldur\'s Gate 3', ''], ['Diablo IV', ''], ['Monster Hunter: World', ''], ['Monster Hunter Wilds', ''],
+        ['Minecraft', ''], ['It Takes Two', ''], ['Split Fiction', ''], ['Overcooked! All You Can Eat', ''],
+        ['Sonic Frontiers', ''], ['Sonic Superstars', ''], ['LEGO Star Wars: The Skywalker Saga', ''],
+        ['Hollow Knight', ''], ['Hades', ''], ['Stardew Valley', ''], ['Cuphead', ''],
+        ['Super Mario Galaxy + Super Mario Galaxy 2', 'Nintendo Switch'], ['Super Mario Odyssey', 'Nintendo Switch'],
+        ['Super Mario Bros. Wonder', 'Nintendo Switch'], ['Super Mario 3D World + Bowser\'s Fury', 'Nintendo Switch'],
+        ['Super Mario Party Jamboree', 'Nintendo Switch'], ['Mario Kart 8 Deluxe', 'Nintendo Switch'], ['Mario Kart World', 'Switch 2'],
+        ['Donkey Kong Bananza', 'Switch 2'], ['Super Smash Bros. Ultimate', 'Nintendo Switch'],
+        ['The Legend of Zelda: Breath of the Wild', 'Nintendo Switch'], ['The Legend of Zelda: Tears of the Kingdom', 'Nintendo Switch'],
+        ['The Legend of Zelda: Link\'s Awakening', 'Nintendo Switch'], ['The Legend of Zelda: Echoes of Wisdom', 'Nintendo Switch'],
+        ['The Legend of Zelda: Ocarina of Time (Remake)', 'Switch 2'],
+        ['Pokémon Scarlet', 'Nintendo Switch'], ['Pokémon Violet', 'Nintendo Switch'], ['Pokémon Legends: Arceus', 'Nintendo Switch'],
+        ['Pokémon Legends: Z-A', 'Nintendo Switch'], ['Animal Crossing: New Horizons', 'Nintendo Switch'],
+        ['Metroid Dread', 'Nintendo Switch'], ['Metroid Prime 4: Beyond', 'Nintendo Switch'], ['Kirby and the Forgotten Land', 'Nintendo Switch'],
+        ['Splatoon 3', 'Nintendo Switch'], ['Luigi\'s Mansion 3', 'Nintendo Switch'], ['Xenoblade Chronicles 3', 'Nintendo Switch'],
+        ['Fire Emblem: Three Houses', 'Nintendo Switch'], ['Pikmin 4', 'Nintendo Switch'],
+        ['Halo Infinite', ''], ['Forza Horizon 5', ''], ['Starfield', ''], ['Gears 5', '']
+      ];
+
+      // ===== Leitura da foto da estante: compara o texto lido com a lista de jogos =====
+      const MATCH_STOP = new Set(['THE', 'OF', 'AND', 'A', 'AN', 'MARVEL', 'MARVELS', 'TOM', 'CLANCY', 'CLANCYS', 'S', 'EA', 'SPORTS', 'EDITION', 'DELUXE']);
+      const ROMAN = new Set(['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI']);
+      function normText(s) {
+        return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+      }
+      function squash(s) { return normText(s).replace(/ /g, ''); }
+      // Menor nº de diferenças entre `pat` e algum trecho de `text` (busca aproximada)
+      function approxDistance(text, pat) {
+        const m = pat.length;
+        let prev = new Array(m + 1);
+        for (let j = 0; j <= m; j++) prev[j] = j;
+        let best = prev[m];
+        for (let i = 1; i <= text.length; i++) {
+          const cur = new Array(m + 1);
+          cur[0] = 0;
+          const c = text.charCodeAt(i - 1);
+          for (let j = 1; j <= m; j++) {
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (pat.charCodeAt(j - 1) === c ? 0 : 1));
+          }
+          if (cur[m] < best) best = cur[m];
+          prev = cur;
+        }
+        return best;
+      }
+      // Quantas vezes `pat` aparece (aproximadamente) no texto
+      function approxCount(text, pat, k) {
+        let n = 0, from = 0;
+        while (from < text.length) {
+          const seg = text.slice(from, from + pat.length + 40);
+          if (seg.length < pat.length - k || approxDistance(seg, pat) > k) {
+            from += 40; continue;
+          }
+          n++; from += pat.length;
+        }
+        return n;
+      }
+      const tolerance = (len) => len >= 14 ? 3 : len >= 8 ? 2 : len >= 5 ? 1 : 0;
+      function prepTitle(title) {
+        const words = normText(title).split(' ').filter(Boolean);
+        const sig = words.filter(w => !MATCH_STOP.has(w));
+        const core = sig.filter(w => !/^\d+$/.test(w) && !ROMAN.has(w));
+        const isNum = (w) => /^\d+$/.test(w) || ROMAN.has(w);
+        // coletâneas ("Galaxy + Galaxy 2"): o número da segunda parte não é exigido
+        const firstPart = normText(String(title).split('+')[0]).split(' ').filter(w => w && !MATCH_STOP.has(w));
+        const hasNumber = firstPart.some(isNum);
+        // trecho "palavra + número" que costuma aparecer junto na lombada: FIFA17, EXPEDITION33, SPIDERMAN2
+        let numKey = '';
+        const ni = sig.findIndex(isNum);
+        let numBase = '';
+        if (ni > 0) {
+          const from = Math.max(0, ni - (sig[ni - 1].length < 5 && ni > 1 ? 2 : 1));
+          numBase = sig.slice(from, ni).join('');
+          numKey = numBase + sig[ni];
+        }
+        return { core, full: sig.join(''), coreJoined: core.join(''), hasNumber, numKey, numBase };
+      }
+      // Devolve os títulos do catálogo que aparecem no texto lido
+      // ocrTexts: um texto por leitura (cada rotação da foto conta como uma leitura)
+      function matchTitlesInText(ocrTexts, catalog) {
+        const passes = (Array.isArray(ocrTexts) ? ocrTexts : [ocrTexts]).map(squash).filter(Boolean);
+        const T = passes.join('|');
+        if (!T) return [];
+        const words = new Set((Array.isArray(ocrTexts) ? ocrTexts : [ocrTexts]).flatMap(t => normText(t).split(' ')));
+        // palavras longas que só existem em 1 ou 2 títulos bastam sozinhas (ex.: METAPHOR, REBIRTH)
+        const freq = {};
+        catalog.forEach(([t]) => new Set(prepTitle(t).core).forEach(w => { freq[w] = (freq[w] || 0) + 1; }));
+        const hits = [];
+        for (const [title, platform] of catalog) {
+          const p = prepTitle(title);
+          if (!p.core.length || p.coreJoined.length < 4) continue;
+          // nomes curtos (Hades, Lies of P): só com a palavra exata, senão aparecem por acaso
+          const isShort = p.coreJoined.length <= 5;
+          if (isShort && !p.core.every(w => words.has(w))) continue;
+          // cada palavra importante precisa aparecer (com tolerância a erros de leitura)
+          let matchedChars = 0, longHit = false, uniqueHit = false;
+          for (const w of p.core) {
+            if (w.length < 3) continue; // letras soltas (Z-A) não contam
+            if (approxDistance(T, w) <= tolerance(w.length)) {
+              matchedChars += w.length;
+              if (w.length >= 5) longHit = true;
+              if (w.length >= 7 && freq[w] <= 2 && approxDistance(T, w) <= (w.length >= 9 ? 1 : 0)) uniqueHit = true;
+            }
+          }
+          const totalChars = p.core.filter(w => w.length >= 3).reduce((s, w) => s + w.length, 0) || 1;
+          const wholeOk = approxDistance(T, p.coreJoined) <= tolerance(p.coreJoined.length);
+          const ratio = matchedChars / totalChars;
+          if (!isShort && !(wholeOk || (uniqueHit && ratio > 0.35) || (longHit && ratio >= 0.75))) continue;
+          // com número (FIFA 17, Spider-Man 2): o número precisa estar colado no nome
+          const key = p.numKey || p.full;
+          const dist = approxDistance(T, key);
+          if (p.hasNumber) {
+            // o número tem que estar lá de verdade: somar o número não pode piorar a busca
+            if (dist > tolerance(key.length)) continue;
+            const numLen = p.numKey.length - p.numBase.length;
+            if (p.numKey && dist > approxDistance(T, p.numBase) + (numLen >= 2 && /^\d+$/.test(p.numKey.slice(p.numBase.length)) ? 1 : 0)) continue;
+          }
+          hits.push({ title, platform, p, dist });
+        }
+        // mesmo nome com números diferentes (GTA V x GTA VI): fica o que bate melhor
+        const best = {};
+        hits.forEach(h => { const b = best[h.p.coreJoined]; if (!b || h.dist < b.dist || (h.dist === b.dist && h.p.full.length > b.p.full.length)) best[h.p.coreJoined] = h; });
+        for (let i = hits.length - 1; i >= 0; i--) {
+          const h = hits[i], b = best[h.p.coreJoined];
+          if (h !== b && (h.p.hasNumber || b.p.hasNumber) && h.dist > b.dist) hits.splice(i, 1);
+        }
+        // "Spider-Man" dentro de "Spider-Man Miles Morales": só fica se aparecer mais vezes
+        return hits.filter(h => {
+          const bigger = hits.find(o => o !== h && o.p.coreJoined.length > h.p.coreJoined.length && o.p.coreJoined.includes(h.p.coreJoined));
+          if (!bigger) return true;
+          const count = (pat) => Math.max(...passes.map(x => approxCount(x, pat, tolerance(pat.length))));
+          return count(h.p.coreJoined) > count(bigger.p.coreJoined);
+        }).map(h => ({ title: h.title, platform: h.platform }));
+      }
+
+      // ===== Foto da estante (leitura gratuita, roda no aparelho) =====
+      let tesseractWorkerPromise = null;
+      let communityTitles = null; // [[título, plataforma]] vindos da base da comunidade
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector('script[src="' + src + '"]')) return resolve();
+          const s = document.createElement('script');
+          s.src = src; s.async = true; s.onload = resolve; s.onerror = () => reject(new Error('script'));
+          document.head.appendChild(s);
+        });
+      }
+      async function getOcrWorker() {
+        if (!tesseractWorkerPromise) {
+          tesseractWorkerPromise = (async () => {
+            await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+            return await window.Tesseract.createWorker('eng');
+          })().catch(err => { tesseractWorkerPromise = null; throw err; });
+        }
+        return tesseractWorkerPromise;
+      }
+      async function getCatalog() {
+        if (!communityTitles) {
+          communityTitles = [];
+          try {
+            const { data } = await supabase.from('barcodes').select('title, platform').limit(5000);
+            (data || []).forEach(r => { if (r.title) communityTitles.push([r.title, '']); });
+          } catch (e) { /* sem base comunitária, usa só a lista fixa */ }
+        }
+        const seen = new Set();
+        return GAME_CATALOG.concat(communityTitles).filter(([t]) => { const k = normText(t); if (seen.has(k)) return false; seen.add(k); return true; });
+      }
+      // Gera versões da foto: girada (lombadas na horizontal), girada e invertida (letra clara em fundo escuro) e original
+      async function shelfImageVariants(file) {
+        const bmp = await createImageBitmap(file);
+        const scale = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+        const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+        function draw(rotate, invert) {
+          const c = document.createElement('canvas');
+          c.width = rotate ? h : w; c.height = rotate ? w : h;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          if (rotate) { ctx.translate(0, w); ctx.rotate(-Math.PI / 2); } // 90° anti-horário
+          ctx.drawImage(bmp, 0, 0, w, h);
+          // cinza + contraste (+ inversão), feito à mão porque o Safari não tem filtro de canvas
+          const img = ctx.getImageData(0, 0, c.width, c.height), px = img.data;
+          for (let i = 0; i < px.length; i += 4) {
+            let g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            g = Math.max(0, Math.min(255, (g - 128) * 1.8 + 128));
+            if (invert) g = 255 - g;
+            px[i] = px[i + 1] = px[i + 2] = g;
+          }
+          ctx.putImageData(img, 0, 0);
+          return c;
+        }
+        return [draw(true, false), draw(true, true), draw(false, false)];
+      }
+      async function readShelfPhoto(file) {
+        stopBatchCamera();
+        $('btnShelfPhoto').classList.add('opacity-50', 'pointer-events-none');
+        try {
+          setBatchStatus('Preparando a leitura da foto… (na primeira vez demora um pouco mais)');
+          const [worker, catalog, variants] = await Promise.all([getOcrWorker(), getCatalog(), shelfImageVariants(file)]);
+          const texts = [];
+          for (let i = 0; i < variants.length; i++) {
+            setBatchStatus('Lendo a foto… ' + (i + 1) + ' de ' + variants.length);
+            await worker.setParameters({ tessedit_pageseg_mode: '11' }); // texto espalhado
+            const { data } = await worker.recognize(variants[i]);
+            texts.push(data.text || '');
+          }
+          const found = matchTitlesInText(texts, catalog);
+          let added = 0;
+          found.forEach(f => {
+            if (batchQueue.some(q => normText(q.title) === normText(f.title))) return;
+            batchQueue.unshift({ code: '', title: f.title, platform: f.platform || '', category: 'Jogo', source: 'photo', busy: false,
+              owned: items.some(i => normText(i.title) === normText(f.title)) });
+            added++;
+          });
+          renderBatch();
+          setBatchStatus(added
+            ? 'Reconheci ' + added + (added === 1 ? ' jogo' : ' jogos') + '. Confira a lista e adicione pelo nome os que faltaram.'
+            : 'Não reconheci jogos nessa foto. Tente mais de perto, com boa luz e as lombadas retas.', !added);
+        } catch (e) {
+          console.error(e);
+          setBatchStatus('Não consegui ler a foto. Verifique a internet e tente de novo.', true);
+        } finally {
+          $('btnShelfPhoto').classList.remove('opacity-50', 'pointer-events-none');
+          if (!$('batchModal').classList.contains('hidden')) startBatchCamera(true);
+        }
+      }
+      function addManualBatchRow() {
+        batchQueue.unshift({ code: '', title: '', platform: '', category: 'Jogo', source: 'manual', busy: false, owned: false });
+        renderBatch();
+        const first = document.querySelector('[data-batch-title="0"]');
+        if (first) first.focus();
+      }
+      // Lista de sugestões (autocompletar) para os campos de nome
+      async function fillTitleSuggestions() {
+        const catalog = await getCatalog();
+        $('gameTitlesList').innerHTML = catalog.map(([t]) => '<option value="' + esc(t) + '"></option>').join('');
+      }
+      function platformForTitle(title) {
+        const hit = GAME_CATALOG.find(([t]) => normText(t) === normText(title));
+        return hit ? hit[1] : '';
+      }
+
       // =====================================================================
       // ===== Escanear vários (modo sequência) ==============================
       // =====================================================================
@@ -1798,12 +2237,10 @@
           if (!error && data) return { title: data.title, platform: data.platform || '', category: data.category || 'Jogo', source: 'community' };
         } catch (e) { /* segue */ }
         try {
-          const res = await fetchWithTimeout('https://api.upcitemdb.com/prod/trial/lookup?upc=' + code, 7000);
-          if (res.ok) {
-            const json = await res.json();
-            const it = json && json.items && json.items[0];
-            if (it && it.title) return { title: cleanProductTitle(it.title), platform: guessPlatform(it.title + ' ' + (it.category || '')), category: 'Jogo', source: 'upc' };
-          } else if (res.status === 429) return { title: '', platform: '', category: 'Jogo', source: 'limit' };
+          const json = await upcLookup(code);
+          if (json && json.limit) return { title: '', platform: '', category: 'Jogo', source: 'limit' };
+          const it = json && json.items && json.items[0];
+          if (it && it.title) return { title: cleanProductTitle(it.title), platform: guessPlatform(it.title + ' ' + (it.category || '')), category: 'Jogo', source: 'upc' };
         } catch (e) { /* segue */ }
         return { title: '', platform: '', category: 'Jogo', source: 'none' };
       }
@@ -1818,7 +2255,7 @@
         const now = Date.now();
         if (code === batchLast.code && now - batchLast.at < 3000) return; // mesmo código ainda na frente da câmera
         batchLast = { code, at: now };
-        if (batchQueue.some(q => q.code === code)) { setBatchStatus('Esse já está na lista.'); return; }
+        if (batchQueue.some(q => q.code && q.code === code)) { setBatchStatus('Esse já está na lista.'); return; }
         batchBeep();
         const entry = { code, title: '', platform: '', category: 'Jogo', source: '', busy: true, owned: items.some(i => i.barcode === code) };
         batchQueue.unshift(entry);
@@ -1843,13 +2280,15 @@
           const tag = q.busy ? '<span class="text-indigo-300"><i class="fa-solid fa-spinner fa-spin"></i> buscando…</span>'
             : q.source === 'community' ? '<span class="text-emerald-300">base da comunidade</span>'
             : q.source === 'upc' ? '<span class="text-emerald-300">encontrado, confira o nome</span>'
+            : q.source === 'photo' ? '<span class="text-cyan-300">lido da foto, confira</span>'
+            : q.source === 'manual' ? '<span class="text-slate-400">digite o nome</span>'
             : '<span class="text-amber-300">código novo: digite o nome (fica salvo para todos)</span>';
-          const owned = q.owned ? ' <span class="text-rose-300">· você já tem esse código</span>' : '';
+          const owned = q.owned ? ' <span class="text-rose-300">· já está na sua coleção</span>' : '';
           return '<div class="bg-slate-900/80 border ' + (!q.busy && !q.title ? 'border-amber-500/50' : 'border-slate-800') + ' rounded-xl p-2.5 space-y-2">' +
-            '<div class="flex items-center justify-between gap-2 text-[11px]"><span class="text-slate-500 font-mono">' + esc(q.code) + '</span><span class="truncate">' + tag + owned + '</span>' +
+            '<div class="flex items-center justify-between gap-2 text-[11px]"><span class="text-slate-500 font-mono">' + (q.code ? esc(q.code) : (q.source === 'photo' ? '<i class="fa-solid fa-camera"></i>' : '<i class="fa-solid fa-keyboard"></i>')) + '</span><span class="truncate">' + tag + owned + '</span>' +
             '<button type="button" data-batch-del="' + idx + '" class="w-7 h-7 shrink-0 rounded-lg bg-rose-600/15 hover:bg-rose-600/25 text-rose-400 cursor-pointer" title="Tirar da lista"><i class="fa-solid fa-xmark text-xs"></i></button></div>' +
             '<div class="grid grid-cols-3 gap-2">' +
-            '<input type="text" data-batch-title="' + idx + '" value="' + esc(q.title) + '" placeholder="Nome do jogo" class="col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />' +
+            '<input type="text" data-batch-title="' + idx + '" value="' + esc(q.title) + '" list="gameTitlesList" autocomplete="off" placeholder="Nome do jogo" class="col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />' +
             '<input type="text" data-batch-platform="' + idx + '" value="' + esc(q.platform) + '" list="platformsList" placeholder="' + esc($('batchPlatform').value.trim() || 'Plataforma') + '" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />' +
             '</div></div>';
         }).join('');
@@ -1860,22 +2299,27 @@
         renderBatch();
         $('batchModal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
-        setBatchStatus('Abrindo a câmera…');
+        fillTitleSuggestions();
+        startBatchCamera(false);
+      }
+      async function startBatchCamera(quiet) {
+        if (batchStream) return;
+        if (!quiet) setBatchStatus('Abrindo a câmera…');
         let detector;
         try { detector = await getDetector(); }
-        catch (e) { console.error(e); setBatchStatus('Não consegui carregar o leitor. Digite os códigos no campo acima.', true); return; }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setBatchStatus('Este navegador não libera a câmera. Digite os códigos no campo acima.', true); return; }
+        catch (e) { console.error(e); if (!quiet) setBatchStatus('Não consegui carregar o leitor de códigos. Use a foto da estante ou digite os nomes.', true); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (!quiet) setBatchStatus('Este navegador não libera a câmera aqui. Use a foto da estante ou digite os nomes.', true); return; }
         try {
           batchStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         } catch (e) {
-          setBatchStatus(e && e.name === 'NotAllowedError' ? 'Permissão da câmera negada. Libere nas configurações do navegador.' : 'Não foi possível abrir a câmera.', true);
+          if (!quiet) setBatchStatus(e && e.name === 'NotAllowedError' ? 'Câmera bloqueada. Libere nas configurações do navegador, ou use a foto da estante.' : 'Não foi possível abrir a câmera. Use a foto da estante ou digite os nomes.', true);
           return;
         }
         if ($('batchModal').classList.contains('hidden')) { stopBatchCamera(); return; }
         const video = $('batchVideo');
         video.srcObject = batchStream;
         try { await video.play(); } catch (e) { /* iOS */ }
-        setBatchStatus('Aponte para o código de barras da primeira caixa.');
+        if (!quiet) setBatchStatus('Aponte para o código de barras da primeira caixa, ou use a foto da estante.');
         let busy = false;
         batchLoop = setInterval(async () => {
           if (busy || !batchLoop || video.readyState < 2) return;
@@ -1927,19 +2371,20 @@
             rarity: 'Comum', price: null, marketPrice: null, condition: 'Físico Completo (CIB)', rating: null,
             hours: null, trophies: null, mainStoryHours: h ? (h.main || null) : null, completionistHours: h ? (h.completionist || null) : null,
             platinum: false, serial: '', region: '', limitedEdition: false, loaned: false, loanedTo: '', loanDate: '', notes: '',
-            barcode: q.code, details: {}, createdAt: new Date().toISOString()
+            barcode: q.code || '', details: {}, createdAt: new Date().toISOString()
           };
           setBatchStatus('Salvando ' + (ok + 1) + ' de ' + ready.length + '…');
           if (await saveToSupabase(item)) {
             items.unshift(item);
             ok++;
             batchQueue = batchQueue.filter(x => x !== q);
-            if (q.source !== 'community') teachBarcode(q.code, title, platform, item.category);
+            if (q.code && q.source !== 'community') teachBarcode(q.code, title, platform, item.category);
           }
         }
         batchSaving = false;
         render();
         renderBatch();
+        communityTitles = null; // recarrega sugestões com os nomes novos
         if (ok === ready.length && !batchQueue.length) { closeBatch(true); showToast(ok + (ok === 1 ? ' item adicionado!' : ' itens adicionados ao acervo!')); }
         else if (ok === ready.length) setBatchStatus(ok + ' salvos. Os que estão sem nome continuam na lista.');
         else setBatchStatus('Alguns itens não foram salvos. Verifique a conexão e tente de novo.', true);
@@ -2306,6 +2751,12 @@
         $('btnDeleteItem').addEventListener('click', () => { const it = items.find(x => x.id === editingId); if (it) openConfirm(it.id, it.title); });
         $('btnCancelConfirm').addEventListener('click', () => { $('confirmModal').classList.add('hidden'); pendingDeleteId = null; });
         $('btnConfirmDelete').addEventListener('click', confirmDelete);
+        $('consoleShelves').addEventListener('click', (e) => { const t = e.target.closest('[data-platform]'); if (t) openPlatform(t.getAttribute('data-platform')); });
+        $('btnBackToShelves').addEventListener('click', () => openPlatform('all'));
+        window.addEventListener('popstate', (e) => {
+          const target = (e.state && e.state.gvPlatform) || 'all';
+          if (target !== activePlatform) { activePlatform = target; render(); }
+        });
         $('itemsGrid').addEventListener('click', (e) => {
           const edit = e.target.closest('[data-edit]');
           const del = e.target.closest('[data-del]');
@@ -2323,7 +2774,12 @@
         $('btnSearchHLTB').addEventListener('click', () => { const q = encodeURIComponent($('itemTitle').value.trim()); window.open('https://howlongtobeat.com/search?q=' + q, '_blank'); });
 
         // Preenchimento automático HLTB
-        $('itemTitle').addEventListener('input', () => { autoFillHLTB(); });
+        $('itemTitle').addEventListener('input', () => {
+          autoFillHLTB();
+          const plat = platformForTitle($('itemTitle').value);
+          if (plat && !$('itemPlatform').value.trim() && $('itemCategory').value === 'Jogo') $('itemPlatform').value = plat;
+        });
+        $('itemTitle').addEventListener('focus', () => { if (!$('gameTitlesList').options.length) fillTitleSuggestions(); }, { once: true });
         $('dropZone').addEventListener('click', (e) => { if (e.target.id !== 'btnRemovePhoto') $('photoInput').click(); });
         $('photoInput').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) compressImage(f, setPhoto); e.target.value = ''; });
         $('btnRemovePhoto').addEventListener('click', (e) => { e.stopPropagation(); setPhoto(null); });
@@ -2356,9 +2812,19 @@
           batchAddCode(code);
         });
         $('batchPlatform').addEventListener('input', renderBatch);
+        $('shelfPhotoInput').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) readShelfPhoto(f); e.target.value = ''; });
+        $('btnBatchManual').addEventListener('click', addManualBatchRow);
         $('batchList').addEventListener('input', (e) => {
           const t = e.target;
-          if (t.hasAttribute('data-batch-title')) { const q = batchQueue[+t.getAttribute('data-batch-title')]; if (q) q.title = t.value; }
+          if (t.hasAttribute('data-batch-title')) {
+            const idx = +t.getAttribute('data-batch-title'), q = batchQueue[idx];
+            if (q) {
+              q.title = t.value;
+              const plat = platformForTitle(t.value);
+              const pf = document.querySelector('[data-batch-platform="' + idx + '"]');
+              if (plat && !q.platform && pf) { q.platform = plat; pf.value = plat; }
+            }
+          }
           if (t.hasAttribute('data-batch-platform')) { const q = batchQueue[+t.getAttribute('data-batch-platform')]; if (q) q.platform = t.value; }
           const named = batchQueue.filter(q => !q.busy && q.title.trim()).length;
           $('btnBatchSave').disabled = !named || batchSaving;
